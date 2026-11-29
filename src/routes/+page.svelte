@@ -20,8 +20,8 @@
   const contactLines = [
     {
       label: "Email",
-      value: "dev@imurodl.me",
-      href: "mailto:dev@imurodl.me",
+      value: "dev@murod.me",
+      href: "mailto:dev@murod.me",
     },
     {
       label: "Base",
@@ -41,7 +41,7 @@
 <section class="terminal-page">
   <div class="terminal-window">
     <header class="status-bar" aria-label="Site status">
-      <span class="status-bar__label">imurodl.me</span>
+      <span class="status-bar__label">murod.me</span>
       <span class="status-bar__role">software engineer</span>
     </header>
 
