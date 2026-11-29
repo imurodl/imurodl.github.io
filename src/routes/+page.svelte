@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { groups, projects, hostOf } from "$lib/projects";
+  import PrivateProjects from "$lib/components/PrivateProjects.svelte";
+
   const primaryLinks = [
     {
       href: "https://github.com/imurodl",
@@ -34,7 +37,7 @@
   <title>Murod | Software Engineer</title>
   <meta
     name="description"
-    content="Murod is a software engineer focused on AI products and cloud-native scalable backends."
+    content="Murod is a software engineer focused on AI products and cloud-native scalable backends. Projects, CV and contact."
   />
 </svelte:head>
 
@@ -57,9 +60,44 @@
         </p>
       </div>
 
+      <section class="projects" aria-labelledby="projects-heading">
+        <h2 class="terminal-label" id="projects-heading">
+          $ ls /projects <span class="terminal-count">{projects.length}</span>
+        </h2>
+
+        {#each groups as group}
+          <div class="project-group">
+            <p class="project-group__head">
+              <span class="project-group__name">{group.label}/</span>
+              <span class="project-group__note">{group.note}</span>
+            </p>
+            <ul class="project-list">
+              {#each projects.filter((p) => p.group === group.id) as project}
+                <li class="project-row">
+                  <a class="project-row__name" href="/projects/{project.slug}">
+                    {project.name}
+                  </a>
+                  <span class="project-row__summary">{project.summary}</span>
+                  <a
+                    class="project-row__host"
+                    href={project.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {hostOf(project.url)}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </section>
+
+      <PrivateProjects />
+
       <div class="terminal-grid">
         <section class="terminal-panel" aria-labelledby="links-heading">
-          <p class="terminal-label" id="links-heading">$ ls /links</p>
+          <h2 class="terminal-label" id="links-heading">$ ls /links</h2>
           <ul class="link-list">
             {#each primaryLinks as link}
               <li>
@@ -82,7 +120,7 @@
         </section>
 
         <section class="terminal-panel" aria-labelledby="contact-heading">
-          <p class="terminal-label" id="contact-heading">$ cat /contact</p>
+          <h2 class="terminal-label" id="contact-heading">$ cat /contact</h2>
           <ul class="meta-list">
             {#each contactLines as item}
               <li>
@@ -94,10 +132,6 @@
                 {/if}
               </li>
             {/each}
-            <li>
-              <span class="terminal-meta">Note</span>
-              <span>Visit the links for more information.</span>
-            </li>
           </ul>
         </section>
       </div>
