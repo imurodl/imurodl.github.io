@@ -14,7 +14,7 @@
   <div class="terminal-window">
     <header class="status-bar" aria-label="Site status">
       <span class="status-bar__label">
-        <a href="/">murod.me</a> / projects / {project.slug}
+        <a href="/">murod.me</a> / <a href="/list">list</a> / {project.slug}
       </span>
       <span class="status-bar__role">{project.group}</span>
     </header>
@@ -75,7 +75,7 @@
       </div>
 
       <footer class="terminal-footer">
-        <a class="terminal-meta" href="/">$ cd ..</a>
+        <a class="terminal-meta" href="/list">$ cd ..</a>
         <span class="terminal-meta">2026</span>
       </footer>
     </div>

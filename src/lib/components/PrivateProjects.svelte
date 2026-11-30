@@ -44,6 +44,6 @@
   </section>
 {:else}
   <p class="private-session">
-    <a href="{GATE_URL}/?next=https://murod.me/">$ sudo -i</a>
+    <a href="{GATE_URL}/?next=https://murod.me/list">$ sudo -i</a>
   </p>
 {/if}

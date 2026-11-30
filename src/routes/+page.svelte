@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { groups, projects, hostOf } from "$lib/projects";
-  import PrivateProjects from "$lib/components/PrivateProjects.svelte";
-
   const primaryLinks = [
+    {
+      href: "/list",
+      label: "Projects",
+      description: "Study tools, products, and open-source developer tools.",
+    },
     {
       href: "https://github.com/imurodl",
       label: "GitHub",
@@ -59,41 +61,6 @@
           <strong>cloud-native scalable backends</strong>.
         </p>
       </div>
-
-      <section class="projects" aria-labelledby="projects-heading">
-        <h2 class="terminal-label" id="projects-heading">
-          $ ls /projects <span class="terminal-count">{projects.length}</span>
-        </h2>
-
-        {#each groups as group}
-          <div class="project-group">
-            <p class="project-group__head">
-              <span class="project-group__name">{group.label}/</span>
-              <span class="project-group__note">{group.note}</span>
-            </p>
-            <ul class="project-list">
-              {#each projects.filter((p) => p.group === group.id) as project}
-                <li class="project-row">
-                  <a class="project-row__name" href="/projects/{project.slug}">
-                    {project.name}
-                  </a>
-                  <span class="project-row__summary">{project.summary}</span>
-                  <a
-                    class="project-row__host"
-                    href={project.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                  >
-                    {hostOf(project.url)}
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          </div>
-        {/each}
-      </section>
-
-      <PrivateProjects />
 
       <div class="terminal-grid">
         <section class="terminal-panel" aria-labelledby="links-heading">
