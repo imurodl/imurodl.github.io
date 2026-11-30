@@ -1,11 +1,6 @@
 <script lang="ts">
   const primaryLinks = [
     {
-      href: "/list",
-      label: "Projects",
-      description: "Study tools, products, and open-source developer tools.",
-    },
-    {
       href: "https://github.com/imurodl",
       label: "GitHub",
       description: "Repositories, experiments, and the way I tend to build.",
@@ -39,7 +34,7 @@
   <title>Murod | Software Engineer</title>
   <meta
     name="description"
-    content="Murod is a software engineer focused on AI products and cloud-native scalable backends. Projects, CV and contact."
+    content="Murod is a software engineer focused on AI products and cloud-native scalable backends."
   />
 </svelte:head>
 
