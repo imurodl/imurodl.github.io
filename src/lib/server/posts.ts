@@ -66,6 +66,9 @@ const marked = new Marked({
     const lang = code.lang && code.lang in bundledLanguages ? code.lang : "text";
     if (lang !== "text") await shiki.loadLanguage(lang as keyof typeof bundledLanguages);
     code.html = shiki.codeToHtml(code.text, { lang, theme: "site" });
+    // Plain lines wrap on a phone; anything lined up in columns scrolls instead.
+    if (lang === "text" && !/ {2}|├/.test(code.text))
+      code.html = code.html.replace('<pre class="', '<pre class="wrap ');
   },
   renderer: {
     code: (token) => (token as Tokens.Code & { html: string }).html,

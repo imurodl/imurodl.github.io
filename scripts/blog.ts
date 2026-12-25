@@ -64,7 +64,8 @@ function problems(draft: Draft, slugs: Set<string>) {
   for (const [key, value] of Object.entries({ title, description, topic }))
     if (typeof value !== "string" || !value) found.push(`"${key}" is missing`);
   if (approval === "needed") found.push("the company has not approved it");
-  if (/\[\[|<!--|\bTODO\b/.test(text)) found.push("it has a wiki link, a comment or a TODO");
+  const prose = text.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "");
+  if (/\[\[|<!--|\bTODO\b/.test(prose)) found.push("it has a wiki link, a comment or a TODO");
   for (const [, slug] of draft.body.matchAll(/\]\(\/blog\/(?!series\/)([^/#)]+)/g))
     if (!slugs.has(slug)) found.push(`it links to /blog/${slug}/, which does not exist`);
   if (/01\d-?\d{3,4}-?\d{4}|\b0\d{1,2}-\d{3,4}-\d{4}\b/.test(text)) found.push("it has a phone number");
