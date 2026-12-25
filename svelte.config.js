@@ -16,6 +16,12 @@ const config = {
       precompress: false,
       strict: true,
     }),
+    prerender: {
+      handleUnseenRoutes: ({ routes, message }) => {
+        // Unseen only while there are no published posts.
+        if (routes.some((route) => route !== "/blog/[slug]")) throw new Error(message);
+      },
+    },
   },
 };
 
