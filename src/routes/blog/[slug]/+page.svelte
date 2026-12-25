@@ -1,6 +1,6 @@
 <script lang="ts">
   import PageMeta from "$lib/components/PageMeta.svelte";
-  import { day, postPath } from "$lib/site";
+  import { day, postPath, seriesPath } from "$lib/site";
 
   let { data } = $props();
   const post = $derived(data.meta);
@@ -30,6 +30,23 @@
       </div>
 
       <div class="prose">{@html data.html}</div>
+
+      {#if data.series && data.series.parts.length > 1}
+        <aside class="terminal-panel series-box">
+          <a class="terminal-label" href={seriesPath(data.series.id)}>{data.series.name}</a>
+          <ol>
+            {#each data.series.parts as part}
+              <li>
+                {#if part.slug === post.slug}
+                  <span aria-current="page">{part.title}</span>
+                {:else}
+                  <a href={postPath(part.slug)}>{part.title}</a>
+                {/if}
+              </li>
+            {/each}
+          </ol>
+        </aside>
+      {/if}
 
       <footer class="terminal-footer">
         <nav class="post-nav" aria-label="More posts">

@@ -1,6 +1,7 @@
 <script lang="ts">
   import PageMeta from "$lib/components/PageMeta.svelte";
-  import { BLOG_DESCRIPTION, day, postPath } from "$lib/site";
+  import PostList from "$lib/components/PostList.svelte";
+  import { BLOG_DESCRIPTION, seriesPath } from "$lib/site";
 
   let { data } = $props();
 </script>
@@ -15,21 +16,27 @@
     </header>
 
     <div class="terminal-body">
+      {#if data.series.length}
+        <section class="projects" aria-labelledby="series-heading">
+          <h2 class="terminal-label" id="series-heading">$ ls /blog/series</h2>
+          <ul class="series-list">
+            {#each data.series as item}
+              <li>
+                <a class="project-row__name" href={seriesPath(item.id)}>{item.name}</a>
+                <span class="terminal-count">{item.count}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
       <section class="projects" aria-labelledby="blog-heading">
         <h1 class="terminal-label" id="blog-heading">
           $ ls -t /blog <span class="terminal-count">{data.posts.length}</span>
         </h1>
 
         {#if data.posts.length}
-          <ul class="project-list">
-            {#each data.posts as post}
-              <li class="post-row">
-                <time datetime={post.date}>{day(post.date)}</time>
-                <a class="project-row__name" href={postPath(post.slug)}>{post.title}</a>
-                <span class="post-row__topic">{post.topic}</span>
-              </li>
-            {/each}
-          </ul>
+          <PostList posts={data.posts} />
         {:else}
           <p class="project-text">Nothing here yet.</p>
         {/if}

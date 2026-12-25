@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { Marked, type Tokens } from "marked";
 import { createCssVariablesTheme, createHighlighter, bundledLanguages } from "shiki";
 import { parse } from "yaml";
+import { series } from "$lib/series";
 
 export type PostMeta = {
   slug: string;
@@ -11,6 +12,8 @@ export type PostMeta = {
   /** ISO time with offset, e.g. 2026-12-26T09:00:00+09:00. */
   date: string;
   topic: string;
+  /** Series id, when the post belongs to one. */
+  series?: string;
 };
 
 const dir = process.env.POSTS_DIR ?? "src/posts";
@@ -28,12 +31,21 @@ for (const file of existsSync(dir) ? readdirSync(dir) : []) {
     if (typeof data[key] !== "string") throw new Error(`${file}: "${key}" is missing`);
   }
   const { title, description, date, topic } = data;
-  sources.set(slug, { meta: { slug, title, description, date, topic }, body: match[2] });
+  if (data.series && !series.some((s) => s.id === data.series))
+    throw new Error(`${file}: no series called "${data.series}"`);
+  sources.set(slug, { meta: { slug, title, description, date, topic, series: data.series }, body: match[2] });
 }
 
 export const posts: PostMeta[] = [...sources.values()]
   .map((s) => s.meta)
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+
+/** A series and its published posts, in reading order. */
+export function readSeries(id: string) {
+  const found = series.find((s) => s.id === id);
+  const parts = posts.filter((p) => p.series === id).reverse();
+  return found && parts.length ? { ...found, parts } : undefined;
+}
 
 const theme = createCssVariablesTheme({ name: "site", variablePrefix: "--code-" });
 const highlighter = createHighlighter({ themes: [theme], langs: [] });
@@ -57,6 +69,11 @@ const marked = new Marked({
   },
   renderer: {
     code: (token) => (token as Tokens.Code & { html: string }).html,
+    link(token) {
+      const slug = token.href.match(/^\/blog\/([^/#]+)\/?(#.*)?$/)?.[1];
+      // A link to a post that is not out yet is plain text until it is.
+      return slug && !sources.has(slug) ? this.parser.parseInline(token.tokens) : false;
+    },
     heading({ tokens, depth }) {
       const text = this.parser.parseInline(tokens);
       return `<h${depth} id="${headingId(text)}">${text}</h${depth}>\n`;
@@ -79,5 +96,6 @@ export async function readPost(slug: string) {
     html: await marked.parse(source.body),
     newer: posts[index - 1],
     older: posts[index + 1],
+    series: source.meta.series ? readSeries(source.meta.series) : undefined,
   };
 }

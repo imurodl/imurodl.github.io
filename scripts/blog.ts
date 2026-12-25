@@ -50,13 +50,13 @@ function readDrafts(): Draft[] {
     .sort((a, b) => (a.data.order as number) - (b.data.order as number));
 }
 
-/** Only these four fields leave the vault; sources and notes stay there. */
+/** Only these fields leave the vault; sources and notes stay there. */
 function toPost({ data, body }: Draft, date: string) {
-  const { title, description, topic } = data;
-  return `---\n${stringify({ title, description, date, topic })}---\n\n${body}`;
+  const { title, description, topic, series } = data;
+  return `---\n${stringify({ title, description, date, topic, series })}---\n\n${body}`;
 }
 
-function problems(draft: Draft) {
+function problems(draft: Draft, slugs: Set<string>) {
   const { title, description, topic, approval } = draft.data;
   const text = `${draft.slug}\n${title}\n${description}\n${draft.body}`;
   const found: string[] = [];
@@ -65,6 +65,9 @@ function problems(draft: Draft) {
     if (typeof value !== "string" || !value) found.push(`"${key}" is missing`);
   if (approval === "needed") found.push("the company has not approved it");
   if (/\[\[|<!--|\bTODO\b/.test(text)) found.push("it has a wiki link, a comment or a TODO");
+  for (const [, slug] of draft.body.matchAll(/\]\(\/blog\/(?!series\/)([^/#)]+)/g))
+    if (!slugs.has(slug)) found.push(`it links to /blog/${slug}/, which does not exist`);
+  if (/01\d-?\d{3,4}-?\d{4}|\b0\d{1,2}-\d{3,4}-\d{4}\b/.test(text)) found.push("it has a phone number");
   if (/[^\x20-\x7e]/.test(String(title))) found.push("the title has characters the preview card cannot draw");
 
   if (!existsSync(PRIVATE_WORDS)) found.push(`the private word list is missing (${PRIVATE_WORDS})`);
@@ -89,9 +92,11 @@ async function publish(dryRun: boolean) {
     await $`git pull --rebase --autostash`.cwd(VAULT).quiet();
   }
 
+  const drafts = readDrafts();
+  const slugs = new Set(drafts.map((d) => d.slug));
   let next: Draft | undefined;
-  for (const draft of readDrafts().filter((d) => d.data.status === "ready")) {
-    const found = problems(draft);
+  for (const draft of drafts.filter((d) => d.data.status === "ready")) {
+    const found = problems(draft, slugs);
     if (!found.length) {
       next = draft;
       break;

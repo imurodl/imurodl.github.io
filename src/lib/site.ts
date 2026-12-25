@@ -5,4 +5,6 @@ export const BLOG_DESCRIPTION =
 
 export const postPath = (slug: string) => `/blog/${slug}/`;
 
+export const seriesPath = (id: string) => `/blog/series/${id}/`;
+
 export const day = (date: string) => date.slice(0, 10);

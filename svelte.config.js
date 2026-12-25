@@ -19,7 +19,8 @@ const config = {
     prerender: {
       handleUnseenRoutes: ({ routes, message }) => {
         // Unseen only while there are no published posts.
-        if (routes.some((route) => route !== "/blog/[slug]")) throw new Error(message);
+        const empty = ["/blog/[slug]", "/blog/series/[id]"];
+        if (routes.some((route) => !empty.includes(route))) throw new Error(message);
       },
     },
   },
