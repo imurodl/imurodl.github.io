@@ -1,5 +1,15 @@
 <script lang="ts">
-  const primaryLinks = [
+  import { BLOG_DESCRIPTION } from "$lib/site";
+
+  let { data } = $props();
+
+  const blogLink = {
+    href: "/blog/",
+    label: "Blog",
+    description: BLOG_DESCRIPTION,
+  };
+
+  const links = [
     {
       href: "https://github.com/imurodl",
       label: "GitHub",
@@ -16,6 +26,8 @@
       description: "Work history, background, and the formal version of me.",
     },
   ];
+
+  const primaryLinks = $derived(data.hasPosts ? [blogLink, ...links] : links);
 
   const contactLines = [
     {
@@ -36,6 +48,7 @@
     name="description"
     content="Murod is a software engineer focused on AI products and cloud-native scalable backends."
   />
+  <link rel="alternate" type="application/rss+xml" title="Murod Mirzaliev" href="/rss.xml" />
 </svelte:head>
 
 <section class="terminal-page">
